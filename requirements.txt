@@ -3,3 +3,6 @@ pandas
 numpy
 plotly
 scipy
+requests
+holidays
+statsmodels
