@@ -1,0 +1,17 @@
+{
+  "recovery": {
+    "last_row_count": 156,
+    "last_success_at": "2026-03-23T09:46:59Z",
+    "output_path": "data/whoop/raw/recovery/dt=2026-03-23.jsonl"
+  },
+  "sleep": {
+    "last_row_count": 160,
+    "last_success_at": "2026-03-23T09:47:06Z",
+    "output_path": "data/whoop/raw/sleep/dt=2026-03-23.jsonl"
+  },
+  "workout": {
+    "last_row_count": 21,
+    "last_success_at": "2026-03-23T09:47:07Z",
+    "output_path": "data/whoop/raw/workout/dt=2026-03-23.jsonl"
+  }
+}

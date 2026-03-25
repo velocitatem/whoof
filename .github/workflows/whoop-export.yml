@@ -1,0 +1,50 @@
+name: whoop-export
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: whoop-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run WHOOP loader
+        env:
+          CLIENT_ID: ${{ secrets.WHOOP_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.WHOOP_CLIENT_SECRET }}
+          WHOOP_REFRESH_TOKEN: ${{ secrets.WHOOP_REFRESH_TOKEN }}
+          WHOOP_REDIRECT_URI: ${{ secrets.WHOOP_REDIRECT_URI }}
+          WHOOP_ENDPOINTS: recovery,sleep,workout
+        run: python scripts/whoop_loader.py
+
+      - name: Commit exported data
+        run: |
+          if [ -n "$(git status --porcelain data/whoop)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/whoop
+            git commit -m "chore: daily whoop export"
+            git push
+          else
+            echo "No data changes."
+          fi
