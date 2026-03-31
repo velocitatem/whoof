@@ -9,19 +9,31 @@ description = "AI-native full-stack template with web, backend, worker, and ML a
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+  "alembic",
   "anthropic",
   "beautifulsoup4",
   "celery[redis]",
   "fastapi",
   "flask",
   "flask-cors",
+  "google-api-python-client",
+  "google-auth",
+  "google-auth-httplib2",
+  "google-auth-oauthlib",
+  "joblib",
+  "numpy",
+  "pandas",
   "pydantic",
+  "psycopg[binary]",
   "python-dotenv",
   "python-logging-loki",
   "pyyaml",
   "redis",
   "requests",
+  "scipy",
+  "scikit-learn",
   "seleniumbase",
+  "sqlalchemy",
   "streamlit",
   "tensorboard",
   "torch",
@@ -45,7 +57,7 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 include = ["alveslib*"]
-exclude = ["apps*", "ml*", "tests*"]
+exclude = ["apps*", "tests*"]
 
 [tool.uv]
 default-groups = ["dev"]

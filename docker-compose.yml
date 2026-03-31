@@ -1,15 +1,76 @@
 services:
+  whoof-api:
+    container_name: "${NAME:-whoof}-api"
+    build:
+      context: ./
+      dockerfile: ./docker/whoof-api.Dockerfile
+    ports:
+      - "${BACKEND_PORT:-9812}:9812"
+    env_file:
+      - ./.env
+    environment:
+      - RECOVERY_DATA_DIR=/data
+      - RECOVERY_DB_URL=${RECOVERY_DB_URL:-postgresql+psycopg://whoof:whoof@whoof-postgres:5432/whoof}
+      - PYTHONPATH=/app:/app/apps/backend/fastapi
+    depends_on:
+      whoof-postgres:
+        condition: service_healthy
+    volumes:
+      - ./data/recovery:/data
+      - ./data/whoop:/data/whoop:ro
+      - ./.env:/app/.env
+    restart: unless-stopped
+
+  whoof-runner:
+    container_name: "${NAME:-whoof}-runner"
+    build:
+      context: ./
+      dockerfile: ./docker/whoof-runner.Dockerfile
+    profiles: ["whoof"]
+    env_file:
+      - ./.env
+    environment:
+      - RECOVERY_DATA_DIR=/data
+      - RECOVERY_DB_URL=${RECOVERY_DB_URL:-postgresql+psycopg://whoof:whoof@whoof-postgres:5432/whoof}
+      - PYTHONPATH=/app:/app/apps/backend/fastapi
+    depends_on:
+      whoof-postgres:
+        condition: service_healthy
+    volumes:
+      - ./data/recovery:/data
+      - ./data/whoop:/data/whoop:ro
+      - ./.env:/app/.env
+    restart: "no"
+
+  whoof-postgres:
+    image: postgres:16-alpine
+    container_name: "${NAME:-whoof}-postgres"
+    environment:
+      POSTGRES_DB: ${WHOOF_POSTGRES_DB:-whoof}
+      POSTGRES_USER: ${WHOOF_POSTGRES_USER:-whoof}
+      POSTGRES_PASSWORD: ${WHOOF_POSTGRES_PASSWORD:-whoof}
+    ports:
+      - "${WHOOF_POSTGRES_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${WHOOF_POSTGRES_USER:-whoof} -d ${WHOOF_POSTGRES_DB:-whoof}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - whoof_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
   redis:
-    container_name: "${NAME}-redis"
+    container_name: "${NAME:-whoof}-redis"
     image: redis:7-alpine
     ports:
-      - "${REDIS_PORT}:6379"
+      - "${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     restart: unless-stopped
 
   ml-inference:
-    container_name: "${NAME}-mlinfer"
+    container_name: "${NAME:-whoof}-mlinfer"
     build:
       context: ./
       dockerfile: ./docker/ml.Dockerfile
@@ -17,16 +78,18 @@ services:
       - "8200:8000"
     environment:
       - ML_LATEST_WEIGHTS_PATH=/app/models/weights
-      - PYTHONPATH=/app
+      - PYTHONPATH=/app:/app/apps/backend/fastapi
+      - RECOVERY_DATA_DIR=/data
     volumes:
       - ./ml/models:/app/models
+      - ./data/recovery:/data
       - ./.env:/app/.env
     depends_on:
       - redis
     restart: unless-stopped
 
   worker:
-    container_name: "${NAME}-worker"
+    container_name: "${NAME:-whoof}-worker"
     build:
       context: ./
       dockerfile: ./docker/worker.Dockerfile
@@ -41,7 +104,7 @@ services:
 
   minio:
     image: minio/minio:latest
-    container_name: "${NAME}-minio"
+    container_name: "${NAME:-whoof}-minio"
     profiles: ["minio"]
     ports:
       - "9900:9000"   # API endpoint
@@ -56,7 +119,7 @@ services:
 
   create-bucket:
     image: minio/mc
-    container_name: "${NAME}-create-bucket"
+    container_name: "${NAME:-whoof}-create-bucket"
     profiles: ["minio"]
     depends_on:
       - minio
@@ -70,7 +133,7 @@ services:
 
   tensorboard:
     image: tensorflow/tensorflow:latest
-    container_name: "${NAME}-tensorboard"
+    container_name: "${NAME:-whoof}-tensorboard"
     profiles: ["tensorboard"]
     ports:
       - "6006:6006"
@@ -81,10 +144,10 @@ services:
 
   mlflow:
     image: python:3.12-slim
-    container_name: "${NAME}-mlflow"
+    container_name: "${NAME:-whoof}-mlflow"
     profiles: ["mlflow"]
     ports:
-      - "5000:5000"
+      - "5500:5500"
     volumes:
       - mlflow_data:/mlflow
     command: >
@@ -92,7 +155,7 @@ services:
       pip install --no-cache-dir mlflow &&
       mlflow server
       --host 0.0.0.0
-      --port 5000
+      --port 5500
       --backend-store-uri sqlite:////mlflow/mlflow.db
       --default-artifact-root /mlflow/artifacts
       "
@@ -101,20 +164,20 @@ services:
   # Logging Infrastructure - Minimal Setup
   loki:
     image: grafana/loki:2.9.0
-    container_name: "${NAME}-loki"
+    container_name: "${NAME:-whoof}-loki"
     profiles: ["logging"]
     ports:
-      - "${LOKI_PORT}:3100"
+      - "${LOKI_PORT:-3100}:3100"
     volumes:
       - loki_data:/loki
     restart: unless-stopped
 
   grafana:
     image: grafana/grafana:10.2.0
-    container_name: "${NAME}-grafana"
+    container_name: "${NAME:-whoof}-grafana"
     profiles: ["logging"]
     ports:
-      - "${GRAFANA_PORT}:3000"
+      - "${GRAFANA_PORT:-3000}:3000"
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
@@ -124,7 +187,7 @@ services:
   # Database Services
   postgres:
     image: postgres:15-alpine
-    container_name: "${NAME}-postgres"
+    container_name: "${NAME:-whoof}-postgres"
     profiles: ["database", "postgres"]
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
@@ -140,7 +203,7 @@ services:
 
   mongodb:
     image: mongo:7-jammy
-    container_name: "${NAME}-mongodb"
+    container_name: "${NAME:-whoof}-mongodb"
     profiles: ["database", "mongodb"]
     ports:
       - "${MONGO_PORT:-27017}:27017"
@@ -153,6 +216,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  whoof_postgres_data:
   redis_data:
   minio_data:
   loki_data:

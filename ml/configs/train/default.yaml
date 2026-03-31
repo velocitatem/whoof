@@ -1,10 +1,6 @@
-input_dim: 16
-hidden_dim: 64
-num_classes: 3
-learning_rate: 0.001
-batch_size: 64
-epochs: 5
-log_every_n_steps: 20
 seed: 42
-tensorboard_dir: ml/tensorboard
-weights_output: ml/models/weights/model.pt
+horizon_days: 14
+retrain_interval_days: 14
+ridge_alpha: 1.0
+tcn_hidden: 32
+min_days_for_tcn: 60

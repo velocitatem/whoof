@@ -44,6 +44,10 @@ src/               Simple scripts / CLI entry points
 | `make dev` | Start Next.js webapp |
 | `make up` | Start Docker core services |
 | `make run.backend` | Start API backend |
+| `make run.pipeline` | Run recovery pipeline once |
+| `make run.retrain` | Retrain recovery baseline |
+| `make run.google.auth` | Bootstrap Google OAuth user token |
+| `make run.whoop.auth` | Bootstrap WHOOP refresh token |
 | `make run.worker` | Start Celery worker |
 | `make nx.graph` | Open Nx project graph |
 | `make nx.affected` | Run lint/test/build for affected projects |

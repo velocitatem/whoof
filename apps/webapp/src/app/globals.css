@@ -1,26 +1,236 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --void: #f1f5f9;
+  --void-mid: #e2e8f0;
+  --surface: #ffffff;
+  --panel: rgba(255, 255, 255, 0.92);
+  --panel-edge: rgba(15, 23, 42, 0.1);
+  --grid-line: rgba(15, 23, 42, 0.06);
+  --accent: #0d9488;
+  --accent-soft: rgba(13, 148, 136, 0.1);
+  --accent-glow: rgba(13, 148, 136, 0.2);
+  --violet: #7c3aed;
+  --text-primary: #0f172a;
+  --text-muted: rgba(15, 23, 42, 0.58);
+  --ok: #059669;
+  --warn: #d97706;
+  --bad: #e11d48;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--void);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--void);
+  color: var(--text-primary);
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.marketing-bg {
+  background-color: var(--void);
+  background-image:
+    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(13, 148, 136, 0.07), transparent 50%),
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  background-position: center, 0 0, 0 0;
+}
+
+.dashboard-bg {
+  background-color: var(--void);
+  background-image:
+    radial-gradient(ellipse 100% 60% at 100% 0%, rgba(124, 58, 237, 0.05), transparent 45%),
+    radial-gradient(ellipse 80% 50% at 0% 100%, rgba(13, 148, 136, 0.04), transparent 50%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+  background-position: center, center, 0 0, 0 0;
+}
+
+.cyber-panel {
+  border: 1px solid var(--panel-edge);
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.04),
+    0 8px 24px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+}
+
+.cyber-panel--accent {
+  box-shadow:
+    0 0 0 1px rgba(13, 148, 136, 0.12),
+    0 8px 28px rgba(13, 148, 136, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.cyber-corner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-top: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.cyber-corner::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  border-bottom: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.cyber-btn-primary {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  border: 1px solid rgba(13, 148, 136, 0.45);
+  background: linear-gradient(180deg, rgba(13, 148, 136, 0.12), rgba(13, 148, 136, 0.2));
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.cyber-btn-primary:hover {
+  border-color: rgba(13, 148, 136, 0.65);
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.15);
+}
+
+.cyber-btn-ghost {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--text-muted);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.cyber-btn-ghost:hover {
+  border-color: rgba(13, 148, 136, 0.35);
+  color: var(--text-primary);
+  background: #fff;
+}
+
+.cyber-input {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  background: #fff;
+  color: var(--text-primary);
+  border-radius: 2px;
+}
+
+.cyber-input:focus {
+  outline: none;
+  border-color: rgba(13, 148, 136, 0.45);
+  box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
+}
+
+.cyber-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
+.cyber-table thead {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+}
+
+.cyber-table th,
+.cyber-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.cyber-table tbody tr:hover {
+  background: rgba(13, 148, 136, 0.05);
+}
+
+.scanlines {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.015;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(15, 23, 42, 0.12) 2px,
+    rgba(15, 23, 42, 0.12) 4px
+  );
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.marketing-prose p {
+  line-height: 1.65;
+}
+
+.react-flow__node-default {
+  background: #fff !important;
+  color: var(--text-primary) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  border-radius: 6px;
+  font-size: 11px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.react-flow__controls-button {
+  background: #fff !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.1) !important;
+  fill: #475569;
+}
+
+.react-flow__controls-button:hover {
+  background: #f8fafc !important;
+}
+
+.react-flow__edge-textbg {
+  fill: #fff !important;
+}
+
+.react-flow__edge-text {
+  fill: var(--text-primary) !important;
 }

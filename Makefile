@@ -1,9 +1,9 @@
 # Makefile - Ultiplate Template
 .PHONY: help init bootstrap venv deps lock envlink fmt lint type test clean doctor
 .PHONY: up down logs ps rebuild
-.PHONY: dev run.webapp run.webapp.simple run.backend run.worker run.ml
+.PHONY: dev run.webapp run.webapp.simple run.backend run.pipeline run.retrain run.google.auth run.whoop.auth run.worker run.ml
 .PHONY: lift lift.minio lift.tensorboard lift.mlflow lift.logging lift.database
-.PHONY: etl train infer seed
+.PHONY: etl train infer seed seed.redis
 .PHONY: nx.graph nx.projects nx.affected
 .DEFAULT_GOAL := help
 
@@ -103,7 +103,7 @@ lift.tensorboard: ## Start TensorBoard
 
 lift.mlflow: ## Start optional MLflow tracking server
 	@docker compose --profile mlflow up -d
-	@echo "MLflow: http://localhost:5000"
+	@echo "MLflow: http://localhost:5500"
 
 lift.logging: ## Start Loki + Grafana logging stack
 	@docker compose --profile logging up -d
@@ -134,6 +134,21 @@ run.backend: ## Start API backend (BACKEND_MODE=fastapi|flask, default: fastapi)
 		echo "Unknown BACKEND_MODE=$$MODE (fastapi|flask)"; exit 1; \
 	fi
 
+run.pipeline: ## Run recovery ingest + forecast pipeline once
+	@$(NX) run backend-fastapi:daily
+
+run.retrain: ## Retrain the recovery forecast model
+	@$(NX) run ml:train
+
+run.providers: ## Run full ingest + assemble + forecast pipeline once
+	@$(NX) run backend-fastapi:daily
+
+run.google.auth: ## Bootstrap Google OAuth authorized user credentials
+	@$(NX) run backend-fastapi:google-auth
+
+run.whoop.auth: ## Bootstrap WHOOP refresh token storage
+	@$(NX) run backend-fastapi:whoop-auth
+
 run.worker: ## Start Celery worker (requires redis)
 	@$(NX) run worker:dev
 
@@ -163,6 +178,9 @@ infer: run.ml ## Alias for run.ml
 
 seed: venv ## Seed development data
 	@$(PYTHON) scripts/seed.py 2>/dev/null || echo "Create scripts/seed.py for seeding"
+
+seed.redis: venv ## Seed Redis from WHOOP dump data
+	@$(UV) run python scripts/seed_redis_dump.py
 
 clean: ## Remove caches, build artifacts, and compiled files
 	@find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true

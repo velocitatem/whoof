@@ -13,5 +13,5 @@ def health():
 
 
 if __name__ == '__main__':
-    PORT=int(os.getenv("BACKEND_PORT", 5000))
+    PORT=int(os.getenv("BACKEND_PORT", 9812))
     app.run(host='0.0.0.0', port=PORT, debug=True)

@@ -5,6 +5,24 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+
+def _load_env_files() -> None:
+    candidates = [
+        Path.cwd() / ".env",
+        Path(__file__).resolve().parents[2] / ".env",
+        Path(__file__).resolve().parents[5] / ".env",
+    ]
+    seen: set[Path] = set()
+    for candidate in candidates:
+        resolved = candidate.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        if resolved.exists():
+            load_dotenv(resolved, override=False)
+
 
 def _env_csv(name: str, default: str) -> tuple[str, ...]:
     raw = os.getenv(name, default)
@@ -39,6 +57,8 @@ class Settings:
     gmail_sync_lookback_days: int
     google_authorized_user_json: str | None
     google_authorized_user_file: str | None
+    google_oauth_redirect_uri: str
+    webapp_base_url: str
     retrain_every_days: int
 
     def ensure_dirs(self) -> None:
@@ -49,6 +69,8 @@ class Settings:
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
+    _load_env_files()
+
     data_dir = Path(os.getenv("RECOVERY_DATA_DIR", "data/recovery"))
     reports_dir = Path(os.getenv("RECOVERY_REPORTS_DIR", str(data_dir / "reports")))
     models_dir = Path(os.getenv("RECOVERY_MODELS_DIR", str(data_dir / "models")))
@@ -60,14 +82,14 @@ def get_settings() -> Settings:
     return Settings(
         app_name=os.getenv("APP_NAME", "whoof-recovery"),
         backend_host=os.getenv("BACKEND_HOST", "0.0.0.0"),
-        backend_port=int(os.getenv("BACKEND_PORT", "5000")),
+        backend_port=int(os.getenv("BACKEND_PORT", "9812")),
         cors_origins=_env_csv("BACKEND_CORS_ORIGINS", "*"),
         timezone=os.getenv("RECOVERY_TIMEZONE", "UTC"),
         data_dir=data_dir,
         reports_dir=reports_dir,
         models_dir=models_dir,
         db_url=db_url,
-        default_forecast_days=int(os.getenv("RECOVERY_FORECAST_DAYS", "7")),
+        default_forecast_days=int(os.getenv("RECOVERY_FORECAST_DAYS", "14")),
         valley_threshold=float(os.getenv("RECOVERY_VALLEY_THRESHOLD", "45")),
         whoop_token_url=os.getenv(
             "WHOOP_TOKEN_URL", "https://api.prod.whoop.com/oauth/oauth2/token"
@@ -89,6 +111,13 @@ def get_settings() -> Settings:
         ),
         gmail_sync_lookback_days=int(os.getenv("GMAIL_SYNC_LOOKBACK_DAYS", "30")),
         google_authorized_user_json=os.getenv("GOOGLE_AUTHORIZED_USER_JSON"),
-        google_authorized_user_file=os.getenv("GOOGLE_AUTHORIZED_USER_FILE"),
+        google_authorized_user_file=os.getenv(
+            "GOOGLE_AUTHORIZED_USER_FILE",
+            str(data_dir / "google" / "authorized_user.json"),
+        ),
+        google_oauth_redirect_uri=os.getenv(
+            "GOOGLE_OAUTH_REDIRECT_URI", "http://localhost:9812/auth/google/callback"
+        ),
+        webapp_base_url=os.getenv("WEBAPP_BASE_URL", "http://localhost:3000"),
         retrain_every_days=int(os.getenv("RECOVERY_RETRAIN_EVERY_DAYS", "7")),
     )

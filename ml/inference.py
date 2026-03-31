@@ -1,36 +1,54 @@
+from __future__ import annotations
+
 import os
-import torch
-import torch.nn as nn
+import sys
+from pathlib import Path
+
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-# TODO: Import model when ready
-from models import * # TODO: SPECIFY
+_ML_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _ML_DIR.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+_FASTAPI = _REPO_ROOT / "apps" / "backend" / "fastapi"
+if str(_FASTAPI) not in sys.path:
+    sys.path.insert(0, str(_FASTAPI))
 
-class InputData(BaseModel):
-    pass
+app = FastAPI(title="Whoof ML Inference", version="0.1.0")
 
 
-weights_path = os.getenv("ML_LATEST_WEIGHTS_PATH")
-if weights_path is None:
-    raise RuntimeError("ML_LATEST_WEIGHTS_PATH not set")
+class HealthResponse(BaseModel):
+    status: str
+    weights: str | None = None
 
 
-# FastAPI app
-app = FastAPI(title="ML Inference API", version="1.0.0")
+class PredictRequest(BaseModel):
+    days: int = Field(default=14, ge=1, le=30)
+
 
 @app.get("/health")
-def health_check():
-    return {"status": "healthy", "service": "ml-inference"}
+def health() -> HealthResponse:
+    return HealthResponse(
+        status="ok",
+        weights=os.getenv("ML_LATEST_WEIGHTS_PATH"),
+    )
+
 
 @app.post("/predict")
-def predict(data: InputData):
+def predict(body: PredictRequest) -> dict[str, object]:
+    from app.core.config import get_settings
+    from app.db.session import init_db, session_scope
+    from app.models.ml_pipeline import generate_prediction_batch
 
-    #TODO: x = torch.tensor([data.features], dtype=torch.float32)
+    settings = get_settings()
+    init_db()
+    with session_scope() as session:
+        out = generate_prediction_batch(session, settings, days=body.days)
+    return {"status": "ok", "batch": out}
 
-    with torch.no_grad():
 
-        #TODO: y = model(x)
+if __name__ == "__main__":
+    import uvicorn
 
-        y=torch.tensor(0)
-    return {"prediction": y.tolist()}
+    uvicorn.run("inference:app", host="0.0.0.0", port=int(os.getenv("PORT", "8000")))

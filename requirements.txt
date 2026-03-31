@@ -13,10 +13,25 @@ flask
 flask-cors
 uvicorn[standard]
 pydantic
+sqlalchemy
+alembic
+psycopg[binary]
 
 # Worker (Celery + Redis)
 celery[redis]
 redis
+
+# Data + modeling
+numpy
+pandas
+scikit-learn
+joblib
+
+# Google integrations
+google-api-python-client
+google-auth
+google-auth-httplib2
+google-auth-oauthlib
 
 # Scraper (alveslib)
 seleniumbase

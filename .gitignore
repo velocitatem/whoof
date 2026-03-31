@@ -2,3 +2,6 @@
 .venv/
 __pycache__/
 .pytest_cache/
+data/recovery/
+apps/backend/fastapi/data/
+client_secret_*.json

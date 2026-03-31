@@ -12,6 +12,41 @@
         "command": "python3.12 server.py"
       }
     },
+    "daily": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/backend/fastapi",
+        "command": "python3.12 -m app.jobs.daily_run"
+      }
+    },
+    "retrain": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/backend/fastapi",
+        "command": "python3.12 -m app.jobs.retrain"
+      }
+    },
+    "backfill": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/backend/fastapi",
+        "command": "python3.12 -m app.jobs.backfill"
+      }
+    },
+    "google-auth": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/backend/fastapi",
+        "command": "python3.12 -m app.jobs.google_bootstrap"
+      }
+    },
+    "whoop-auth": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/backend/fastapi",
+        "command": "python3.12 -m app.jobs.whoop_bootstrap"
+      }
+    },
     "build": {
       "executor": "nx:run-commands",
       "options": {

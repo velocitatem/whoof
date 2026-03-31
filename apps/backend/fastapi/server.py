@@ -1,24 +1,23 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-import uvicorn
 import os
+
+import uvicorn
 from dotenv import load_dotenv
+from app.api.main import app
+from app.core.config import get_settings
+
 load_dotenv()
 
-app = FastAPI()
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-@app.get("/health")
-async def health():
-    return {"status": "healthy"}
-
 if __name__ == "__main__":
-    PORT=int(os.getenv("BACKEND_PORT", 5000))
-    uvicorn.run("server:app", host="0.0.0.0", port=PORT, reload=True)
+    settings = get_settings()
+    reload_enabled = os.getenv("BACKEND_RELOAD", "false").lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    uvicorn.run(
+        "app.api.main:app",
+        host=settings.backend_host,
+        port=settings.backend_port,
+        reload=reload_enabled,
+    )

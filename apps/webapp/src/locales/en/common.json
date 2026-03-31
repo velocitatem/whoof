@@ -1,6 +1,6 @@
 {
   "header": {
-    "brand": "UltiPlate",
+    "brand": "Whoof",
     "nav": {
       "home": "Home",
       "dashboard": "Dashboard",
@@ -11,7 +11,7 @@
     }
   },
   "footer": {
-    "brand": "UltiPlate",
+    "brand": "Whoof",
     "description": "Ultimate boilerplate for any project",
     "legal": {
       "title": "Legal",
